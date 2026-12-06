@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>local-ocr — Fast, private OCR in your browser</title>
+  <meta name="description" content="local-ocr is fast, private OCR that runs entirely in your browser. Turn images and PDFs into text, with word-level boxes, in 100+ languages. No uploads, no sign-up." />
+  <meta name="theme-color" content="#f3efe5" />
+  <meta name="color-scheme" content="light" />
+  <meta property="og:title" content="local-ocr — Fast, private OCR in your browser" />
+  <meta property="og:description" content="Fast, local OCR for images and PDFs. Word-level boxes, 100+ languages, no uploads." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#studio">Skip to OCR studio</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-rotate-l" viewBox="0 0 24 24"><path d="M4 9V4m0 0h5M4 4l3.2 3.2A8 8 0 1 1 4.5 14"/></symbol>
+      <symbol id="i-rotate-r" viewBox="0 0 24 24"><path d="M20 9V4m0 0h-5m5 0-3.2 3.2A8 8 0 1 0 19.5 14"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.5 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.1 3.9M6.1 7.2A17.4 17.4 0 0 0 2.5 12S6 18 12 18a9.9 9.9 0 0 0 4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m0 0-6-6m6 6-6 6"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7m-8 0 1 13h8l1-13"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="local-ocr home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="2" fill="currentColor"/><path d="M9.5 7.5h4v13.2h9.2v3.8H9.5z" fill="#f3efe5"/><path d="M19.5 7.5h3.9v3.9h-3.9z" fill="#e04b22"/></svg>
+        </span>
+        <span class="brand-word">LOCAL<span class="brand-dot">-</span><span class="brand-sub">OCR</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#studio">Studio</a>
+        <a href="#languages">Languages</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <div class="header-tools">
+        <span class="mono gh-link">Fast · local · private</span>
+        <a class="btn btn-sm" href="#studio">Open studio</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="idx">[00]</span> local-ocr / fast &amp; private</p>
+          <h1>Every page.<br /><em>Read locally.</em></h1>
+          <p class="hero-lede">Fast, local OCR for scans, photos, and PDFs. local-ocr pulls out clean, copyable text with word-level boxes — without a single byte leaving this tab.</p>
+          <div class="hero-actions">
+            <button class="btn btn-lg" id="heroChoose" type="button">
+              Choose a document
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+            </button>
+            <button class="btn btn-line btn-lg" id="heroSample" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>
+              Try a sample
+            </button>
+          </div>
+          <ul class="hero-assurance">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> No uploads</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> No sign-up</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Works offline once loaded</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="specimen-fig"><span class="mono">FIG. 01</span><span class="mono">RECOGNITION / LIVE</span></div>
+          <figure class="specimen">
+            <div class="specimen-bar">
+              <span class="mono">Document / recognition map</span>
+              <span class="mono specimen-live"><i></i> Preview</span>
+            </div>
+            <div class="specimen-paper">
+              <span class="reg-mark tl"></span><span class="reg-mark tr"></span><span class="reg-mark bl"></span><span class="reg-mark br"></span>
+              <div class="paper-kicker">LOCAL-OCR / FIELD NOTES</div>
+              <div class="paper-heading">Reading,<br /><em>without sending.</em></div>
+              <div class="paper-meta"><span>LOCAL-OCR</span><span>CONF. 98.4%</span></div>
+              <div class="paper-rule"></div>
+              <p class="paper-body">A document is a private thing. Your browser can read it without asking a server for permission.</p>
+              <p class="paper-body sm">Text, boxes and confidence — all computed on this device.</p>
+              <div class="paper-columns">
+                <div class="paper-col">
+                  <span class="paper-col-title">PRIVACY</span>
+                  <p class="paper-body xs">The page never leaves your desk. No upload, no account, no retention.</p>
+                </div>
+                <div class="paper-col">
+                  <span class="paper-col-title">SPEED</span>
+                  <p class="paper-body xs">A clean page takes seconds on an ordinary laptop.</p>
+                </div>
+              </div>
+              <div class="paper-foot">
+                <span class="mono">LOCAL-OCR · FAST + PRIVATE</span>
+                <span class="mono">PAGE 01 / 01</span>
+              </div>
+              <span class="ocr-box b1"><i>H1</i></span>
+              <span class="ocr-box b2"><i>TEXT</i></span>
+              <span class="ocr-box b3"><i>TEXT</i></span>
+              <span class="ocr-box b4"><i>META</i></span>
+              <div class="scanline"></div>
+            </div>
+            <div class="specimen-bar bottom">
+              <span class="mono">214 words · 12 lines</span>
+              <span class="mono">0 KB uploaded</span>
+            </div>
+            <div class="specimen-stamp"><span>LOCAL<br />ONLY</span></div>
+          </figure>
+          <p class="hero-caption mono">01 / WHAT LEAVES THIS TAB <span>NOTHING</span></p>
+        </div>
+      </div>
+
+      <div class="wrap"><div class="rule"></div></div>
+
+      <div class="wrap stats-row">
+        <div class="stat"><span class="mono">Engine</span><strong>Tesseract / WASM</strong></div>
+        <div class="stat"><span class="mono">Languages</span><strong>100+</strong></div>
+        <div class="stat"><span class="mono">Uploads</span><strong>0 bytes</strong></div>
+        <div class="stat"><span class="mono">Session</span><strong>On-device</strong></div>
+      </div>
+    </section>
+
+    <section class="studio" id="studio">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span class="idx">[01]</span> Workspace</p>
+          <div class="section-head-row">
+            <h2>OCR studio</h2>
+            <p class="section-note mono">Images &amp; PDFs · boxes · txt / md / json</p>
+          </div>
+        </header>
+
+        <div class="studio-frame">
+          <div class="studio-grid">
+            <section class="panel doc-panel" aria-label="Document">
+              <div class="panel-head">
+                <div class="panel-label"><span class="panel-num">01</span> Document</div>
+                <div class="panel-tools">
+                  <button class="text-btn" id="replaceBtn" type="button" hidden>Replace</button>
+                  <button class="text-btn" id="removeBtn" type="button" hidden>Clear</button>
+                </div>
+              </div>
+
+              <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload an image or PDF">
+                <div class="dropzone-inner">
+                  <div class="drop-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></div>
+                  <p class="drop-title">Drop a document here</p>
+                  <p class="drop-sub">PDF, PNG, JPG, WEBP or BMP · up to 40 pages</p>
+                  <span class="btn btn-line">Browse files</span>
+                  <p class="mono drop-meta">or paste from clipboard <kbd>⌘</kbd><kbd>V</kbd></p>
+                </div>
+                <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+              </div>
+
+              <div class="viewer" id="viewer" hidden>
+                <div class="viewer-head">
+                  <div class="file-id"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span id="fileName">document.png</span></div>
+                  <span class="mono" id="fileMeta"></span>
+                </div>
+                <div class="canvas-scroll" id="canvasScroll">
+                  <div class="canvas-wrap" id="canvasWrap">
+                    <canvas id="pageCanvas"></canvas>
+                    <svg class="overlay" id="overlay" aria-hidden="true"></svg>
+                    <div class="scanbeam" id="scanbeam" hidden></div>
+                  </div>
+                  <div class="viewer-loading mono" id="viewerLoading" hidden>Rendering page…</div>
+                </div>
+                <div class="viewer-tools">
+                  <div class="tool-group">
+                    <span class="tool-label mono">Orientation</span>
+                    <button class="tool-btn" id="rotateLeft" type="button" title="Rotate page left" aria-label="Rotate page left"><svg class="icon"><use href="#i-rotate-l"/></svg></button>
+                    <button class="tool-btn" id="rotateRight" type="button" title="Rotate page right" aria-label="Rotate page right"><svg class="icon"><use href="#i-rotate-r"/></svg></button>
+                  </div>
+                  <div class="tool-group">
+                    <span class="tool-label mono">View</span>
+                    <button class="tool-btn wide" id="overlayToggle" type="button" aria-pressed="true" title="Toggle recognition boxes">
+                      <svg class="icon"><use href="#i-eye"/></svg><span>Boxes</span>
+                    </button>
+                    <button class="tool-btn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+                    <span class="mono zoom-label" id="zoomLabel">100%</span>
+                    <button class="tool-btn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+                  </div>
+                </div>
+                <div class="page-strip" id="pageStrip" hidden></div>
+              </div>
+
+              <div class="panel-foot doc-foot">
+                <span class="mono" id="docHint">Nothing leaves this tab.</span>
+                <span class="mono">JPG · PNG · WEBP · PDF</span>
+              </div>
+            </section>
+
+            <section class="panel output-panel" aria-label="OCR output">
+              <div class="panel-head">
+                <div class="panel-label"><span class="panel-num">02</span> Output</div>
+                <div class="panel-tools"><span class="badge" id="resultBadge" hidden></span></div>
+              </div>
+
+              <div class="config-row">
+                <div class="field">
+                  <label class="mono" id="langFieldLabel">Language</label>
+                  <button class="field-btn" id="langTrigger" type="button" aria-haspopup="dialog" aria-expanded="false">
+                    <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+                    <span id="langLabel">English</span>
+                    <svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg>
+                  </button>
+                  <div class="popover lang-popover" id="langPopover" role="dialog" aria-label="Choose OCR languages" hidden>
+                    <div class="popover-head">
+                      <span class="mono">OCR languages</span>
+                      <button class="icon-btn" id="langClose" type="button" aria-label="Close language picker"><svg class="icon"><use href="#i-x"/></svg></button>
+                    </div>
+                    <div class="lang-search">
+                      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                      <input id="langSearch" type="search" placeholder="Search 100+ languages…" autocomplete="off" />
+                    </div>
+                    <div class="lang-limit mono"><span id="langCount">1 / 3 selected</span><span>first = primary</span></div>
+                    <div class="lang-list" id="langList"></div>
+                    <div class="popover-foot">
+                      <p class="mono popover-note">Models load once, then cache locally.</p>
+                      <button class="btn btn-sm" id="langDone" type="button">Done</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="mono">Page layout</label>
+                  <button class="field-btn" id="optionsTrigger" type="button" aria-haspopup="dialog" aria-expanded="false">
+                    <span id="psmLabel">Auto layout</span>
+                    <svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg>
+                  </button>
+                  <div class="popover options-popover" id="optionsPopover" role="dialog" aria-label="Reading options" hidden>
+                    <div class="popover-head">
+                      <span class="mono">Reading options</span>
+                      <button class="icon-btn" id="optionsClose" type="button" aria-label="Close options"><svg class="icon"><use href="#i-x"/></svg></button>
+                    </div>
+                    <div class="option-group">
+                      <p class="option-label mono">Page segmentation</p>
+                      <label class="radio-row"><input type="radio" name="psm" value="3" checked /><span><strong>Auto layout</strong><small>Mixed pages, columns, images</small></span></label>
+                      <label class="radio-row"><input type="radio" name="psm" value="4" /><span><strong>Single column</strong><small>One column of variable-size text</small></span></label>
+                      <label class="radio-row"><input type="radio" name="psm" value="6" /><span><strong>Single block</strong><small>A uniform block of text</small></span></label>
+                      <label class="radio-row"><input type="radio" name="psm" value="7" /><span><strong>Single line</strong><small>One line, such as a label</small></span></label>
+                      <label class="radio-row"><input type="radio" name="psm" value="11" /><span><strong>Sparse text</strong><small>Scattered text, receipts, signs</small></span></label>
+                    </div>
+                    <label class="switch-row" for="enhanceToggle">
+                      <span><strong>Enhance scan</strong><small>Grayscale + contrast. Better for photos.</small></span>
+                      <input type="checkbox" id="enhanceToggle" />
+                      <span class="switch" aria-hidden="true"></span>
+                    </label>
+                    <p class="option-note mono">Applied locally to the OCR copy only.</p>
+                  </div>
+                </div>
+
+                <div class="config-actions">
+                  <button class="btn btn-line" id="readAllBtn" type="button" hidden>All pages</button>
+                  <button class="btn btn-primary" id="readBtn" type="button" disabled>
+                    <span id="readBtnLabel">Read document</span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="output-main" id="outputMain">
+                <div class="output-empty" id="emptyState">
+                  <div class="empty-glyph" aria-hidden="true"><span>A</span><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+                  <h3 id="emptyTitle">Your page, turned into text.</h3>
+                  <p id="emptyCopy">Add an image or PDF to begin. local-ocr reads it right here — no uploads, no accounts, no waiting on a server.</p>
+                  <ol class="steps">
+                    <li id="stepDocLi"><span class="step-num mono">01</span><span class="step-text">Add a document</span><span class="step-state mono" id="stepDoc">Waiting</span></li>
+                    <li id="stepLangLi"><span class="step-num mono">02</span><span class="step-text">Choose a language</span><span class="step-state mono" id="stepLang">English</span></li>
+                    <li id="stepReadLi"><span class="step-num mono">03</span><span class="step-text">Read locally</span><span class="step-state mono" id="stepRead">Ready</span></li>
+                  </ol>
+                  <button class="btn btn-line btn-sm" id="emptySample" type="button">Run a sample instead</button>
+                </div>
+
+                <div class="output-result" id="resultView" hidden>
+                  <div class="result-stats">
+                    <div class="rstat">
+                      <span class="mono">Confidence</span>
+                      <strong id="statConfidence">—</strong>
+                      <span class="conf-track"><i id="confBar"></i></span>
+                    </div>
+                    <div class="rstat">
+                      <span class="mono">Read time</span>
+                      <strong class="sm" id="statTime">—</strong>
+                      <span class="rstat-sub mono" id="statPage">Page 01</span>
+                    </div>
+                    <div class="rstat">
+                      <span class="mono">Words</span>
+                      <strong class="sm" id="statWords">—</strong>
+                      <span class="rstat-sub mono" id="statLines">— lines</span>
+                    </div>
+                    <div class="rstat last">
+                      <span class="mono">Language</span>
+                      <strong class="sm" id="statLang">—</strong>
+                      <span class="rstat-sub mono">Tesseract model</span>
+                    </div>
+                  </div>
+                  <div class="result-toolbar">
+                    <div class="tabs" role="tablist" aria-label="Output view">
+                      <button class="tab is-active" id="tabText" type="button" role="tab" aria-selected="true" aria-controls="textPane" data-view="text">Text</button>
+                      <button class="tab" id="tabWords" type="button" role="tab" aria-selected="false" aria-controls="wordsPane" data-view="words">Words <span id="tabWordsCount"></span></button>
+                      <button class="tab" id="tabJson" type="button" role="tab" aria-selected="false" aria-controls="jsonPane" data-view="json">JSON</button>
+                    </div>
+                    <div class="result-actions">
+                      <button class="mini-btn" id="copyBtn" type="button" aria-label="Copy this page's text" title="Copy this page's text"><svg class="icon"><use href="#i-copy"/></svg><span>Copy</span></button>
+                      <div class="menu-wrap">
+                        <button class="mini-btn" id="downloadBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Download OCR result" title="Download OCR result"><svg class="icon"><use href="#i-download"/></svg><span>Download</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+                        <div class="menu" id="downloadMenu" role="menu" hidden>
+                          <button type="button" data-format="txt" role="menuitem">Plain text <span class="mono">.txt</span></button>
+                          <button type="button" data-format="md" role="menuitem">Markdown <span class="mono">.md</span></button>
+                          <button type="button" data-format="json" role="menuitem">JSON + boxes <span class="mono">.json</span></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tab-body">
+                    <pre class="pane text-pane" id="textPane" role="tabpanel" aria-labelledby="tabText" tabindex="0"></pre>
+                    <div class="pane words-pane" id="wordsPane" role="tabpanel" aria-labelledby="tabWords" hidden></div>
+                    <pre class="pane json-pane" id="jsonPane" role="tabpanel" aria-labelledby="tabJson" tabindex="0" hidden></pre>
+                  </div>
+                  <div class="result-foot">
+                    <span class="mono" id="resultFootLeft">Reader / Tesseract.js · local</span>
+                    <span class="mono">Boxes are word geometry, not pixels</span>
+                  </div>
+                </div>
+
+                <div class="processing" id="processingView" hidden>
+                  <div class="proc-glyph" aria-hidden="true"><svg class="icon"><use href="#i-scan"/></svg></div>
+                  <p class="mono proc-stage" id="procStage">Initializing</p>
+                  <h3 id="procTitle">Loading the reader…</h3>
+                  <p class="proc-copy" id="procCopy">The first run downloads the language model once. It is cached for the next time.</p>
+                  <div class="proc-track"><span id="procBar"></span></div>
+                  <div class="proc-meta mono"><span id="procPercent">0%</span><span id="procPage">Page 01 / 01</span></div>
+                  <button class="btn btn-line btn-sm" id="cancelBtn" type="button"><svg class="icon"><use href="#i-stop"/></svg> Stop reading</button>
+                </div>
+              </div>
+
+              <div class="panel-foot output-foot">
+                <span class="mono" id="studioStatusMon">Reader idle · waiting for input</span>
+                <span class="mono">On-device / no upload</span>
+              </div>
+            </section>
+          </div>
+
+          <div class="studio-foot mono">
+            <span>Files processed in this tab session</span>
+            <span class="studio-foot-right"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> End-to-end local</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="languages" id="languages">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span class="idx">[02]</span> Languages</p>
+          <div class="section-head-row">
+            <h2>A hundred scripts.<br /><em>One tab.</em></h2>
+            <p class="section-note">Latin, Devanagari, Arabic, CJK, Cyrillic and more — each line matched to a language model that lives in your browser.</p>
+          </div>
+        </header>
+        <div class="lang-grid">
+          <article class="lang-card"><span class="mono lang-code">HIN</span><p class="lang-native" lang="hi">हिन्दी</p><div class="lang-foot"><span>Hindi</span><span class="mono">Devanagari</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">TAM</span><p class="lang-native" lang="ta">தமிழ்</p><div class="lang-foot"><span>Tamil</span><span class="mono">Tamil</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">ARA</span><p class="lang-native" lang="ar" dir="rtl">العربية</p><div class="lang-foot"><span>Arabic</span><span class="mono">Arabic</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">CHI</span><p class="lang-native" lang="zh">中文</p><div class="lang-foot"><span>Chinese</span><span class="mono">Han</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">JPN</span><p class="lang-native" lang="ja">日本語</p><div class="lang-foot"><span>Japanese</span><span class="mono">Kana / Kanji</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">KOR</span><p class="lang-native" lang="ko">한국어</p><div class="lang-foot"><span>Korean</span><span class="mono">Hangul</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">BEN</span><p class="lang-native" lang="bn">বাংলা</p><div class="lang-foot"><span>Bengali</span><span class="mono">Bengali</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">TEL</span><p class="lang-native" lang="te">తెలుగు</p><div class="lang-foot"><span>Telugu</span><span class="mono">Telugu</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">HEB</span><p class="lang-native" lang="he" dir="rtl">עברית</p><div class="lang-foot"><span>Hebrew</span><span class="mono">Hebrew</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">THA</span><p class="lang-native" lang="th">ไทย</p><div class="lang-foot"><span>Thai</span><span class="mono">Thai</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">RUS</span><p class="lang-native" lang="ru">Русский</p><div class="lang-foot"><span>Russian</span><span class="mono">Cyrillic</span></div></article>
+          <article class="lang-card"><span class="mono lang-code">ELL</span><p class="lang-native" lang="el">Ελληνικά</p><div class="lang-foot"><span>Greek</span><span class="mono">Greek</span></div></article>
+        </div>
+        <p class="lang-note mono">+ 90 more language models available in the studio language picker.</p>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="wrap">
+        <header class="section-head light">
+          <p class="eyebrow"><span class="idx">[03]</span> How it works</p>
+          <div class="section-head-row">
+            <h2>No round trip.<br /><em>Just a reader.</em></h2>
+            <p class="section-note">Three steps, zero servers. The whole pipeline — rendering, recognition, boxes — runs in a WebAssembly worker inside this browser.</p>
+          </div>
+        </header>
+        <div class="how-grid">
+          <article class="how-card">
+            <span class="how-num">01</span>
+            <h3>Drop it in.</h3>
+            <p>Choose an image or a PDF, drag one onto the studio, or paste a screenshot. PDF pages are rendered locally at reading resolution.</p>
+            <span class="how-meta mono">PDF / JPG / PNG / WEBP / BMP</span>
+          </article>
+          <article class="how-card">
+            <span class="how-num">02</span>
+            <h3>Read it.</h3>
+            <p>Pick a language and hit read. A WebAssembly build of Tesseract segments the page and recognizes every line, in a background worker.</p>
+            <span class="how-meta mono">100+ LANGUAGE MODELS / WORD BOXES</span>
+          </article>
+          <article class="how-card">
+            <span class="how-num">03</span>
+            <h3>Take it away.</h3>
+            <p>Copy the text, inspect word-level confidences, or download plain text, Markdown, or JSON with boxes. Close the tab and it is gone.</p>
+            <span class="how-meta mono">TXT / MD / JSON / CLIPBOARD</span>
+          </article>
+        </div>
+        <p class="how-terminal mono"><span>~/local-ocr</span> <i>$</i> upload --destination cloud <b># 0 bytes sent</b></p>
+      </div>
+    </section>
+
+    <section class="privacy" id="privacy">
+      <div class="wrap privacy-grid">
+        <div class="privacy-copy">
+          <p class="eyebrow"><span class="idx">[04]</span> Privacy</p>
+          <h2>Your document stays<br /><em>your document.</em></h2>
+          <p class="privacy-lede">Passport scans, medical letters, signed contracts — the kind of pages you should not hand to a random server. This studio does not have a server to hand them to.</p>
+          <ul class="privacy-list">
+            <li><span class="list-check"><svg class="icon"><use href="#i-check"/></svg></span><span><strong>No file uploads.</strong> Images and PDFs are read from local memory and rendered into a canvas in this tab.</span></li>
+            <li><span class="list-check"><svg class="icon"><use href="#i-check"/></svg></span><span><strong>No accounts, no analytics on content.</strong> Your pages are never used to train anything.</span></li>
+            <li><span class="list-check"><svg class="icon"><use href="#i-check"/></svg></span><span><strong>Offline after the first load.</strong> Engine and language data are cached by your browser.</span></li>
+            <li><span class="list-check"><svg class="icon"><use href="#i-check"/></svg></span><span><strong>Yours to close.</strong> Refreshing or closing the tab clears the session.</span></li>
+          </ul>
+          <p class="privacy-caveat mono">Honest note: language model files are downloaded from a public CDN the first time you use them. Your document is never included in those requests.</p>
+        </div>
+        <div class="privacy-panel">
+          <div class="privacy-panel-head"><span class="mono">Data flow / this session</span><span class="mono">SCOPE: LOCAL</span></div>
+          <div class="flow">
+            <div class="flow-node">
+              <span class="mono">Input</span>
+              <div class="flow-file"><svg class="icon"><use href="#i-file"/></svg><span>your-page.pdf</span></div>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">↓</div>
+            <div class="flow-node device">
+              <span class="mono">Your browser / this device</span>
+              <div class="device-box">
+                <div class="device-step"><svg class="icon"><use href="#i-file"/></svg><span>render</span></div>
+                <span class="device-arrow">→</span>
+                <div class="device-step"><svg class="icon"><use href="#i-cpu"/></svg><span>recognize</span></div>
+                <span class="device-arrow">→</span>
+                <div class="device-step"><svg class="icon"><use href="#i-scan"/></svg><span>text + boxes</span></div>
+              </div>
+            </div>
+            <div class="flow-arrow blocked" aria-hidden="true"><span>↓</span><i>blocked</i></div>
+            <div class="flow-cloud"><span class="cloud-line"></span><span class="mono">CLOUD / 0 REQUESTS WITH YOUR FILE</span><span class="cloud-x" aria-hidden="true">×</span></div>
+          </div>
+          <div class="privacy-rows">
+            <div class="privacy-row"><span class="mono">Document upload</span><strong>None</strong></div>
+            <div class="privacy-row"><span class="mono">Server retention</span><strong>None</strong></div>
+            <div class="privacy-row"><span class="mono">Account required</span><strong>No</strong></div>
+            <div class="privacy-row"><span class="mono">Reads offline</span><strong>After cache</strong></div>
+          </div>
+          <div class="privacy-signoff">
+            <p class="privacy-signoff-note mono">Your file never leaves<br />this browser tab.</p>
+            <div class="privacy-stamp" aria-hidden="true"><span>PRIVATE<br />BY DEFAULT</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="2" fill="currentColor"/><path d="M9.5 7.5h4v13.2h9.2v3.8H9.5z" fill="#f3efe5"/><path d="M19.5 7.5h3.9v3.9h-3.9z" fill="#e04b22"/></svg></span>
+          <span class="brand-word">LOCAL<span class="brand-dot">-</span><span class="brand-sub">OCR</span></span>
+        </a>
+        <p class="footer-tag">A small, local reading room<br />for the open web.</p>
+        <p class="mono footer-made">MADE FOR PRIVATE PAGES / 2026</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <p class="mono">Studio</p>
+          <a href="#studio">OCR studio</a>
+          <a href="#languages">Languages</a>
+          <a href="#how">How it works</a>
+          <a href="#privacy">Privacy</a>
+        </div>
+        <div class="footer-col">
+          <p class="mono">Source</p>
+          <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noreferrer">Tesseract.js ↗</a>
+          <a href="https://github.com/mozilla/pdf.js" target="_blank" rel="noreferrer">PDF.js ↗</a>
+        </div>
+        <div class="footer-col">
+          <p class="mono">Engine</p>
+          <a href="https://tesseract-ocr.github.io/" target="_blank" rel="noreferrer">Tesseract LSTM</a>
+          <span class="footer-static">WebAssembly</span>
+          <span class="footer-static">Word geometry</span>
+        </div>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="mono">© 2026 LOCAL-OCR — FAST, PRIVATE OCR IN YOUR BROWSER.</p>
+      <p class="mono">NO CLOUD. NO CATCH.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="box-tip mono" id="boxTip" hidden></div>
+  <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,application/pdf,.pdf,.png,.jpg,.jpeg,.webp,.bmp,.gif" hidden />
+</body>
+</html>

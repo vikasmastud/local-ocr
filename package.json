@@ -1,0 +1,15 @@
+{
+  "name": "local-ocr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fast, private, browser-native OCR for images and PDFs. No uploads, no sign-up.",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}
