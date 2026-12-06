@@ -116,6 +116,8 @@ ol, ul { padding: 0; list-style: none; }
   outline-offset: 3px;
 }
 
+.nowrap { white-space: nowrap; }
+
 /* ---------- Buttons ---------- */
 
 .btn {
@@ -2151,7 +2153,7 @@ ol, ul { padding: 0; list-style: none; }
 @media (max-width: 500px) {
   .wrap { width: calc(100% - 28px); }
   .brand-word { font-size: 14px; }
-  .brand-sub { display: none; }
+  .brand-sub { font-size: 9px; margin-left: 3px; }
   .header-tools .btn { height: 32px; }
   .hero { padding-top: 42px; }
   .eyebrow { margin-bottom: 20px; font-size: 9px; }
